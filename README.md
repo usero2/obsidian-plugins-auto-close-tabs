@@ -32,6 +32,9 @@ Once the plugin is enabled, you can configure it via `Settings > Auto Close Olde
 ### v1.0.1
 - **Bug Fix**: Fixed a critical logic bug where newly opened tabs were incorrectly identified as the oldest tabs and closed immediately when the tab limit was reached.
 
+### v1.0.2
+- **New Feature**: Added an optional `Ignore pinned tabs` setting. When enabled, pinned tabs will no longer count towards your maximum tab limit and will be safely ignored from being automatically closed.
+
 ## ❤️ Support & Donate
 
 If this plugin has improved your Obsidian workflow, saved you time, or you just want to support its continued development, please consider donating! 

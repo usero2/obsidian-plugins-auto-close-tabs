@@ -4,7 +4,8 @@ var obsidian = require('obsidian');
 
 const DEFAULT_SETTINGS = {
     maxTabs: 3,
-    alwaysNewTab: true
+    alwaysNewTab: true,
+    ignorePinnedTabs: false
 };
 
 class AutoCloseOldestTabsPlugin extends obsidian.Plugin {
@@ -123,7 +124,15 @@ class AutoCloseOldestTabsPlugin extends obsidian.Plugin {
     }
 
     enforceTabLimit() {
-        const allLeaves = this.getAllMainLeaves();
+        let allLeaves = this.getAllMainLeaves();
+        
+        if (this.settings.ignorePinnedTabs) {
+            allLeaves = allLeaves.filter(leaf => {
+                const isPinned = leaf.pinned || (leaf.getViewState && leaf.getViewState().pinned);
+                return !isPinned;
+            });
+        }
+
         if (allLeaves.length <= this.settings.maxTabs) {
             return;
         }
@@ -184,6 +193,16 @@ class AutoCloseOldestTabsSettingTab extends obsidian.PluginSettingTab {
                 .setValue(this.plugin.settings.alwaysNewTab)
                 .onChange(async (value) => {
                     this.plugin.settings.alwaysNewTab = value;
+                    await this.plugin.saveSettings();
+                }));
+
+        new obsidian.Setting(containerEl)
+            .setName('Ignore pinned tabs')
+            .setDesc('If enabled, pinned tabs will not count towards the maximum limit and will not be closed automatically.')
+            .addToggle(toggle => toggle
+                .setValue(this.plugin.settings.ignorePinnedTabs)
+                .onChange(async (value) => {
+                    this.plugin.settings.ignorePinnedTabs = value;
                     await this.plugin.saveSettings();
                 }));
     }
